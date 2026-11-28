@@ -3,6 +3,7 @@ import json
 from src.database import get_latest_measurement
 from src.colors_for_terminal import YELLOW, WHITE, RED, GREEN
 from src.config_manager import configure_stations, CONFIG_FILE
+from src.time_format import format_timestamp
 import os
 import time
 
@@ -60,7 +61,7 @@ def print_personal_dashboard():
         data = get_latest_measurement(station["uuid"])
         
         value = data['value']
-        timestamp_str = data['timestamp']
+        timestamp_str = format_timestamp(data['timestamp'])
         mean_low_water = data['mean_low_water']
         mean_high_water = data['mean_high_water']
         

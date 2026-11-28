@@ -1,6 +1,7 @@
 from src.database import get_latest_measurement
-from src.database import get_hotspots
+from src.hotspots import HOTSPOTS
 from src.colors_for_terminal import YELLOW, WHITE, RED, GREEN
+from src.time_format import format_timestamp
 
 
 def print_dashboard():
@@ -51,13 +52,11 @@ def print_dashboard():
     print(f"Farben: {YELLOW}[Gelb = Niedrigwasser]{WHITE}, {GREEN}[Grün = Normal]{WHITE}, {RED}[Rot = Hochwasser]{WHITE}")
     print("-" * 78)
 
-    hotspots = get_hotspots()
-    
-    for idx, hotspot in enumerate(hotspots, start = 1):
-        data = get_latest_measurement(hotspot.uuid)
+    for hotspot in HOTSPOTS:
+        data = get_latest_measurement(hotspot["uuid"])
 
         value = data['value']
-        timestamp_str = data['timestamp']
+        timestamp_str = format_timestamp(data['timestamp'])
         mean_low_water = data['mean_low_water']
         mean_high_water = data['mean_high_water']
 
@@ -74,7 +73,7 @@ def print_dashboard():
 
         value_str = f"{color_code}{value_text}{WHITE}"
 
-        print(f"{idx:<4}   | {hotspot.name:<24} | {value_str} | {timestamp_str}")
+        print(f"{hotspot['number']:<4}   | {hotspot['name']:<24} | {value_str} | {timestamp_str}")
 
     print("=" * 78)
 
