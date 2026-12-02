@@ -1,6 +1,6 @@
 import requests
 import time
-from src.database import init_db, save_measurements_batch, get_all_stations
+from src.database import save_measurements_batch, get_all_stations
 from datetime import datetime
 
 
@@ -46,7 +46,6 @@ def fetch_and_store():
             print(f"Fehler bei {name}: {e}") 
 
 if __name__ == "__main__":
-    init_db()
     print("Worker.py läuft - lädt 31 Tage Daten pro Durchlauf")
     while True:
         fetch_and_store()

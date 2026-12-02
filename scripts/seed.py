@@ -1,11 +1,9 @@
 import requests
 from src.hotspots import HOTSPOTS
 from src.stations import STATIONS
-from src.database import init_db, save_station
+from src.database import save_station
 
 def seed_stations():
-
-    init_db()
 
     hotspots_uuid = set()
 

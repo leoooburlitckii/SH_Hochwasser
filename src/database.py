@@ -49,9 +49,6 @@ class User(Base):
     station_name: Mapped[str] = mapped_column(String, nullable=False)
     threshold: Mapped[str] = mapped_column(String, nullable=False)
 
-def init_db(): 
-    Base.metadata.create_all(bind=engine)
-
 def save_station(
     uuid: str,
     name: str,
