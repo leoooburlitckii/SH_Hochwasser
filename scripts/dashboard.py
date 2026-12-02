@@ -1,7 +1,6 @@
 from src.database import get_latest_measurement
 from src.hotspots import HOTSPOTS
-from src.colors_for_terminal import YELLOW, WHITE, RED, GREEN
-from src.time_format import format_timestamp
+from src.display import print_table_header, format_station_row, LINE_WIDTH
 
 
 def print_dashboard():
@@ -47,35 +46,13 @@ def print_dashboard():
     """
     print(map_text)
     
-    print(f"{'NR':<4}   | {'STATION':<24} | {'WASSERSTAND':<11} | {'ZEITSTEMPEL'}")
-    print("-" * 78)
-    print(f"Farben: {YELLOW}[Gelb = Niedrigwasser]{WHITE}, {GREEN}[Grün = Normal]{WHITE}, {RED}[Rot = Hochwasser]{WHITE}")
-    print("-" * 78)
+    print_table_header()
 
     for hotspot in HOTSPOTS:
         data = get_latest_measurement(hotspot["uuid"])
+        print(format_station_row(hotspot["number"], hotspot["name"], data))
 
-        value = data['value']
-        timestamp_str = format_timestamp(data['timestamp'])
-        mean_low_water = data['mean_low_water']
-        mean_high_water = data['mean_high_water']
-
-        color_code = GREEN
-
-        if value != "--" and mean_low_water != "--" and mean_high_water != "--":
-            if value > mean_high_water:
-                color_code = RED 
-            elif value < mean_low_water:
-                color_code = YELLOW 
-
-        value_text = f"{value:>4} cm    "
-       
-
-        value_str = f"{color_code}{value_text}{WHITE}"
-
-        print(f"{hotspot['number']:<4}   | {hotspot['name']:<24} | {value_str} | {timestamp_str}")
-
-    print("=" * 78)
+    print("=" * LINE_WIDTH)
 
 if __name__  == "__main__":
     print_dashboard()
