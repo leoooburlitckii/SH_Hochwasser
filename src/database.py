@@ -8,6 +8,8 @@ from sqlalchemy.dialects.postgresql import insert  #ist so spezifisch weil jede 
 engine = create_engine(settings.DATABASE_URL, echo=False)
 SessionLocal = sessionmaker(bind=engine)
 
+DB_UNAVAILABLE_MESSAGE = "Datenbank nicht erreichbar. Läuft die Datenbank (make db) und stimmt die .env?"
+
 
 class Base(DeclarativeBase):
     pass

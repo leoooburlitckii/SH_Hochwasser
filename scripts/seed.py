@@ -1,7 +1,8 @@
 import requests
 from src.hotspots import HOTSPOTS
 from src.stations import STATIONS
-from src.database import save_station
+from sqlalchemy.exc import OperationalError
+from src.database import save_station, DB_UNAVAILABLE_MESSAGE
 
 def seed_stations():
 
@@ -49,4 +50,8 @@ def seed_stations():
         )
 
 if __name__ == "__main__":
-    seed_stations()
+    try:
+        seed_stations()
+    except OperationalError:
+        print(DB_UNAVAILABLE_MESSAGE)
+        raise SystemExit(1)

@@ -1,5 +1,6 @@
 import json
-from src.database import get_latest_measurement
+from sqlalchemy.exc import OperationalError
+from src.database import get_latest_measurement, DB_UNAVAILABLE_MESSAGE
 from src.config_manager import configure_stations, CONFIG_FILE
 from src.display import print_map, print_table_header, format_station_row, LINE_WIDTH
 import os
@@ -42,4 +43,8 @@ def print_personal_dashboard():
     print("=" * LINE_WIDTH)
 
 if __name__  == "__main__":
-    print_personal_dashboard()
+    try:
+        print_personal_dashboard()
+    except OperationalError:
+        print(DB_UNAVAILABLE_MESSAGE)
+        raise SystemExit(1)
