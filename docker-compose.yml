@@ -11,12 +11,19 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-  
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
   worker:
     build: . 
     restart: always
+    container_name: hochwasser-worker
     depends_on:
-      - db 
+      db:
+        condition: service_healthy
     env_file:
       - .env 
     environment:

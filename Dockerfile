@@ -11,4 +11,5 @@ RUN uv sync --frozen --no-install-project
 
 COPY . .
 
-CMD ["uv", "run", "worker.py"]
+# Beim Start: 1) DB-Schema per Alembic aktualisieren, 2) Stationen eintragen, 3) Worker starten
+CMD ["sh", "-c", "uv run alembic upgrade head && uv run python -m scripts.seed && uv run python -m src.worker"]
