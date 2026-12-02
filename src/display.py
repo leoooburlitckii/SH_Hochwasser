@@ -1,7 +1,32 @@
 from src.colors_for_terminal import YELLOW, WHITE, RED, GREEN
 from src.time_format import format_timestamp
+from src.BASE_MAP import BASE_MAP
 
 LINE_WIDTH = 78
+
+MAP_TITLE = """
+    =======================================================================
+                    SCHLESWIG-HOLSTEIN PEGELLOGGER
+    =======================================================================
+"""
+
+
+def build_map(stations: list[dict]) -> list[str]:
+    station_map = BASE_MAP.copy()
+    for station in stations:
+        row = station["row"]
+        col = station["col"]
+        symbol = str(station["symbol"])
+        line = station_map[row]
+        # Symbol überschreibt so viele Zeichen, wie es lang ist (z.B. 10 ist 2 Zeichen lang)
+        station_map[row] = line[:col] + symbol + line[col + len(symbol):]
+    return station_map
+
+
+def print_map(stations: list[dict]):
+    print(MAP_TITLE)
+    for line in build_map(stations):
+        print(line)
 
 
 def get_level_color(value, mean_low_water, mean_high_water) -> str:

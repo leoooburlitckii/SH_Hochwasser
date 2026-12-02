@@ -1,8 +1,7 @@
-from src.BASE_MAP import BASE_MAP
 import json
 from src.database import get_latest_measurement
 from src.config_manager import configure_stations, CONFIG_FILE
-from src.display import print_table_header, format_station_row
+from src.display import print_map, print_table_header, format_station_row, LINE_WIDTH
 import os
 import time
 
@@ -31,24 +30,7 @@ def print_personal_dashboard():
 
     # Terminal leeren
     print("\033[2J\033[3J\033[H", end="")
-    personal_map = BASE_MAP.copy()
-
-    for station in user_stations:
-
-        row = station["row"]
-        col = station["col"]
-        num = station["symbol"]
-        personal_map[row] = personal_map[row][:col] + num + personal_map[row][col+1:]
-
-
-    print("""
-    =======================================================================
-                        SCHLESWIG-HOLSTEIN PEGELLOGGER
-    =======================================================================
-    
-    """)
-    for row in personal_map:
-        print(row)
+    print_map(user_stations)
 
     print("\n")
     print_table_header()
@@ -56,6 +38,8 @@ def print_personal_dashboard():
     for station in user_stations:
         data = get_latest_measurement(station["uuid"])
         print(format_station_row(station["symbol"], station["name"], data))
+    
+    print("=" * LINE_WIDTH)
 
 if __name__  == "__main__":
     print_personal_dashboard()

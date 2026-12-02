@@ -1,6 +1,19 @@
 from datetime import datetime, timezone
 from src.colors_for_terminal import YELLOW, RED, GREEN
-from src.display import get_level_color, format_station_row
+from src.display import get_level_color, format_station_row, build_map
+from src.BASE_MAP import BASE_MAP
+
+
+def test_build_map_places_symbol_and_keeps_line_length():
+    station_map = build_map([{"symbol": "10", "row": 25, "col": 54}])
+    assert station_map[25][54:56] == "10"
+    assert len(station_map[25]) == len(BASE_MAP[25])
+
+
+def test_build_map_does_not_change_base_map():
+    original = list(BASE_MAP)
+    build_map([{"symbol": "X", "row": 0, "col": 2}])
+    assert BASE_MAP == original
 
 
 def test_high_water_is_red():
