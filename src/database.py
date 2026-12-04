@@ -2,7 +2,7 @@ from src.settings import settings
 from sqlalchemy import create_engine, String, Float, Integer, BigInteger, Boolean, select, ForeignKey, UniqueConstraint, DateTime
 from sqlalchemy.orm import sessionmaker, DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.orm import relationship
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from sqlalchemy.dialects.postgresql import insert  #ist so spezifisch weil jede Datenbank anders mit Duplikaten umgeht
 
 engine = create_engine(settings.DATABASE_URL, echo=False)
@@ -143,6 +143,20 @@ def get_latest_measurement(station_uuid: str):
         "mean_low_water": "--",
         "mean_high_water": "--",
     }
+
+def get_measurements_since(station_uuid: str, days: int) -> list[tuple[datetime, int]]:
+    start_time = datetime.now(timezone.utc) - timedelta(days=days)
+
+    with SessionLocal() as session:
+        stmt = (
+            select(Measurement.timestamp, Measurement.water_level)
+            .where(Measurement.station_uuid == station_uuid)
+            .where(Measurement.timestamp >= start_time)
+            .order_by(Measurement.timestamp.asc())
+        )
+        rows = session.execute(stmt).all()
+
+    return [(row.timestamp, row.water_level) for row in rows]
 
 def get_all_stations() -> list["Station"]:
     with SessionLocal() as session:
