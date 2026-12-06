@@ -78,15 +78,13 @@ def print_station_chart(station_uuid: str, start: datetime, end: datetime, heigh
         date_format = "%d.%m.%Y"
     figure.date(axis="x").activate(form=date_format)
 
-    signal = figure.signal(timestamps, water_levels, marker=plt.marker("braille", "white"))
-    figure.draw(signal)
-
-
     if station.mean_low_water is not None:
         draw_reference_line(figure, timestamps, station.mean_low_water, "yellow")
     if station.mean_high_water is not None:
         draw_reference_line(figure, timestamps, station.mean_high_water, "red")
 
+    signal = figure.signal(timestamps, water_levels, marker=plt.marker("braille", "white"))
+    figure.draw(signal)
 
     if hint:
         print(hint)
