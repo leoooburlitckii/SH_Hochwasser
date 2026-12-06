@@ -222,6 +222,7 @@ user_config.json
 test-api.py
 dockerfile_vorher_bochka.txt
 docker_compose_bochka.txt
+scripts/chart_demo.py
 
 # DB backups (pg_dump)
 *.dump

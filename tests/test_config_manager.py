@@ -29,19 +29,20 @@ def config_file(tmp_path, monkeypatch):
 @patch("src.config_manager.get_all_stations")
 def test_selected_station_is_saved(stations_mock, input_mock, config_file):
     stations_mock.return_value = [STATION_KIEL, STATION_HUSUM]
-    input_mock.side_effect = ["1", "K", ""]
+    input_mock.side_effect = ["1", "K", "1", ""]
 
     config_manager.configure_stations()
 
     saved = json.loads(config_file.read_text(encoding="utf-8"))
-    assert saved == [{"symbol": "K", "name": "Kiel", "uuid": "u1", "row": 5, "col": 7}]
+    assert saved == [{"symbol": "K", "name": "Kiel", "uuid": "u1", "row": 5, "col": 7,
+                      "chart": None}]
 
 
 @patch("builtins.input")
 @patch("src.config_manager.get_all_stations")
 def test_duplicate_symbol_is_rejected(stations_mock, input_mock, config_file):
     stations_mock.return_value = [STATION_KIEL, STATION_HUSUM]
-    input_mock.side_effect = ["1", "K", "2", "K", "H", ""]
+    input_mock.side_effect = ["1", "K", "1", "2", "K", "H", "1", ""]
 
     config_manager.configure_stations()
 
@@ -65,7 +66,7 @@ def test_invalid_input_saves_nothing(stations_mock, input_mock, config_file):
 def test_same_station_cannot_be_added_twice(stations_mock, input_mock, config_file):
     stations_mock.return_value = [STATION_KIEL, STATION_HUSUM]
     
-    input_mock.side_effect = ["1", "K", "1", ""]
+    input_mock.side_effect = ["1", "K", "1", "1", ""]
 
     config_manager.configure_stations()
 
@@ -78,7 +79,7 @@ def test_same_station_cannot_be_added_twice(stations_mock, input_mock, config_fi
 def test_symbol_with_wrong_length_is_rejected(stations_mock, input_mock, config_file):
     stations_mock.return_value = [STATION_KIEL]
     
-    input_mock.side_effect = ["1", "KK", "", "K", ""]
+    input_mock.side_effect = ["1", "KK", "", "K", "1", ""]
 
     config_manager.configure_stations()
 
@@ -90,7 +91,7 @@ def test_symbol_with_wrong_length_is_rejected(stations_mock, input_mock, config_
 @patch("src.config_manager.get_all_stations")
 def test_umlauts_are_saved_unescaped(stations_mock, input_mock, config_file):
     stations_mock.return_value = [FakeStation(uuid="u3", name="Büsum", row=4, col=1)]
-    input_mock.side_effect = ["1", "B", ""]
+    input_mock.side_effect = ["1", "B", "1", ""]
 
     config_manager.configure_stations()
 
@@ -102,7 +103,7 @@ def test_umlauts_are_saved_unescaped(stations_mock, input_mock, config_file):
 @patch("src.config_manager.get_all_stations")
 def test_spaces_around_input_are_ignored(stations_mock, input_mock, config_file):
     stations_mock.return_value = [STATION_KIEL]
-    input_mock.side_effect = [" 1 ", " K ", ""]
+    input_mock.side_effect = [" 1 ", " K ", " 1 ", ""]
 
     config_manager.configure_stations()
 
@@ -122,3 +123,29 @@ def test_existing_config_is_kept_when_nothing_selected(stations_mock, input_mock
     config_manager.configure_stations()
 
     assert config_file.read_text(encoding="utf-8") == old_content
+
+
+@patch("builtins.input")
+def test_chart_last_days(input_mock):
+    input_mock.side_effect = ["2", "30"]
+
+    assert config_manager.ask_chart_settings("Kiel") == {"type": "days", "days": 30}
+
+
+@patch("builtins.input")
+def test_chart_fixed_period(input_mock):
+    input_mock.side_effect = ["3", "01.09.2026", "31.10.2026"]
+
+    assert config_manager.ask_chart_settings("Kiel") == {
+        "type": "period", "first_day": "2026-09-01", "last_day": "2026-10-31"
+    }
+
+
+@patch("builtins.input")
+def test_chart_invalid_answers_are_repeated(input_mock):
+    input_mock.side_effect = ["9", "3", "32.09.2026", "31.10.2026", "01.09.2026",
+                              "01.09.2026", "31.10.2026"]
+
+    assert config_manager.ask_chart_settings("Kiel") == {
+        "type": "period", "first_day": "2026-09-01", "last_day": "2026-10-31"
+    }

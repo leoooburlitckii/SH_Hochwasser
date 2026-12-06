@@ -1,7 +1,59 @@
 import json
+from datetime import date, datetime
 from src.database import get_all_stations
+from src.time_format import BERLIN, parse_german_date
 
 CONFIG_FILE = "data/user_config.json"
+DEFAULT_CHART_DAYS = 7
+MAX_CHART_DAYS = 365
+
+
+def ask_number_of_days() -> int:
+    while True:
+        days = input(f"Zeitraum in Tagen (1-{MAX_CHART_DAYS}, Enter={DEFAULT_CHART_DAYS}): ").strip()
+        if not days:
+            return DEFAULT_CHART_DAYS
+        if days.isdigit() and 1 <= int(days) <= MAX_CHART_DAYS:
+            return int(days)
+        print("Ungültige Eingabe, wiederholen Sie")
+
+
+def ask_date(prompt: str) -> date:
+    while True:
+        try:
+            return parse_german_date(input(prompt))
+        except ValueError:
+            print("Ungültiges Datum, Format: TT.MM.JJJJ (z.B. 01.09.2026)")
+
+
+def ask_period() -> dict:
+    today = datetime.now(BERLIN).date()
+    while True:
+        first_day = ask_date("Von (TT.MM.JJJJ): ")
+        last_day = ask_date("Bis (TT.MM.JJJJ): ")
+        if first_day > last_day:
+            print("Das Startdatum liegt nach dem Enddatum. Bitte erneut eingeben.")
+        elif first_day > today:
+            print("Das Startdatum liegt in der Zukunft. Bitte erneut eingeben.")
+        else:
+            return {"type": "period", "first_day": first_day.isoformat(), "last_day": last_day.isoformat()}
+
+
+def ask_chart_settings(station_name: str) -> dict | None:
+    print(f"Diagramm für {station_name}:")
+    print("  [1] Kein Diagramm")
+    print("  [2] Letzte X Tage")
+    print("  [3] Fester Zeitraum (von - bis)")
+    while True:
+        choice = input("Auswahl (1-3): ").strip()
+        if choice == "1":
+            return None
+        if choice == "2":
+            return {"type": "days", "days": ask_number_of_days()}
+        if choice == "3":
+            return ask_period()
+        print("Ungültige Eingabe, wiederholen Sie")
+
 
 def configure_stations():
     print("=" * 60)
@@ -45,6 +97,8 @@ def configure_stations():
             else:
                 break
 
+        chart = ask_chart_settings(st.name)
+
         used_symbols.add(symbol)
         used_stations.add(st.uuid)
 
@@ -53,7 +107,8 @@ def configure_stations():
             "name": st.name,
             "uuid": st.uuid,
             "row": st.row,
-            "col": st.col
+            "col": st.col,
+            "chart": chart
         })
 
         print(f"Station {st.name} mit Symbol {symbol} hinzugefügt")

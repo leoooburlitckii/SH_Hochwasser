@@ -1,8 +1,15 @@
+from datetime import datetime, timedelta, timezone
 from sqlalchemy.exc import OperationalError
 from src.database import get_latest_measurement, DB_UNAVAILABLE_MESSAGE
 from src.hotspots import HOTSPOTS
 from src.stations import STATIONS
 from src.display import print_map, print_table_header, format_station_row, LINE_WIDTH
+from src.charts import print_station_chart
+
+# Zeitraum der Diagramme in Tagen
+CHART_DAYS = 7
+# Höhe eines Diagramms in Terminal-Zeilen (kleiner = kompakter)
+CHART_HEIGHT = 12
 
 
 def get_hotspot_stations() -> list[dict]:
@@ -37,6 +44,13 @@ def print_dashboard():
         print(format_station_row(station["symbol"], station["name"], data))
 
     print("=" * LINE_WIDTH)
+
+    # Ein Diagramm pro Hotspot für die letzten CHART_DAYS Tage
+    end = datetime.now(timezone.utc)
+    start = end - timedelta(days=CHART_DAYS)
+    for station in hotspot_stations:
+        print()
+        print_station_chart(station["uuid"], start, end, height=CHART_HEIGHT)
 
 if __name__  == "__main__":
     try:

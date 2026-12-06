@@ -2,7 +2,7 @@ from src.settings import settings
 from sqlalchemy import create_engine, String, Float, Integer, BigInteger, Boolean, select, ForeignKey, UniqueConstraint, DateTime
 from sqlalchemy.orm import sessionmaker, DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.orm import relationship
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from sqlalchemy.dialects.postgresql import insert  #ist so spezifisch weil jede Datenbank anders mit Duplikaten umgeht
 
 engine = create_engine(settings.DATABASE_URL, echo=False)
@@ -143,6 +143,33 @@ def get_latest_measurement(station_uuid: str):
         "mean_low_water": "--",
         "mean_high_water": "--",
     }
+
+def get_measurements_between(station_uuid: str, start: datetime, end: datetime) -> list[tuple[datetime, int]]:
+    with SessionLocal() as session:
+        stmt = (
+            select(Measurement.timestamp, Measurement.water_level)
+            .where(Measurement.station_uuid == station_uuid)
+            .where(Measurement.timestamp >= start)
+            .where(Measurement.timestamp < end)
+            .order_by(Measurement.timestamp.asc())
+        )
+        rows = session.execute(stmt).all()
+
+    return [(row.timestamp, row.water_level) for row in rows]
+
+def get_earliest_measurement_time(station_uuid: str) -> datetime | None:
+    with SessionLocal() as session:
+        stmt = (
+            select(Measurement.timestamp)
+            .where(Measurement.station_uuid == station_uuid)
+            .order_by(Measurement.timestamp.asc())
+            .limit(1)
+        )
+        return session.scalar(stmt)
+
+def get_station(station_uuid: str) -> Station | None:
+    with SessionLocal() as session:
+        return session.get(Station, station_uuid)
 
 def get_all_stations() -> list["Station"]:
     with SessionLocal() as session:
