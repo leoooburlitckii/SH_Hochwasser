@@ -61,7 +61,7 @@ flowchart TB
 - `scripts/dashboard.py`: Haupt-Dashboard
 - `scripts/personal_dashboard.py`: persönliches Dashboard aus `data/user_config.json`
 - `alembic/`: Migrationen
-- `utils_for_dev_only/`: Hilfsskripte, z.B. `map_row_col_help.py` zum Finden von Kartenpositionen
+-
 
 ## Designentscheidungen
 
