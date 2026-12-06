@@ -24,8 +24,6 @@ def draw_reference_line(figure, timestamps: list, value: float, color: str):
 
 
 def print_station_chart(station_uuid: str, start: datetime, end: datetime, height: int = 25):
-    """Zeichnet den Wasserstand einer Station von start (inklusive) bis end (exklusive).
-    start und end müssen eine Zeitzone haben (z.B. BERLIN oder UTC)."""
     station = get_station(station_uuid)
     if station is None:
         print(f"Station {station_uuid} nicht gefunden.")
@@ -73,7 +71,12 @@ def print_station_chart(station_uuid: str, start: datetime, end: datetime, heigh
     figure.clear()                                   
     figure.theme("simple")                           # kein weißer Hintergrund
     figure.plot_size(100, height)                    
-    figure.date(axis="x").activate(form="%d.%m.%Y")        
+    # Kurzer Zeitraum -> Uhrzeit mit anzeigen, sonst wiederholt sich dasselbe Datum
+    if end - start < timedelta(days=4):
+        date_format = "%d.%m. %H:%M"
+    else:
+        date_format = "%d.%m.%Y"
+    figure.date(axis="x").activate(form=date_format)
 
     signal = figure.signal(timestamps, water_levels, marker=plt.marker("braille", "white"))
     figure.draw(signal)
