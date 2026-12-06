@@ -178,5 +178,5 @@ def get_all_stations() -> list["Station"]:
 
 def get_hotspots() -> list["Station"]:
     with SessionLocal() as session:
-        stmt = select(Station).where(Station.is_hotspot == True)
+        stmt = select(Station).where(Station.is_hotspot == True).order_by(Station.row, Station.col)
         return session.scalars(stmt).all()

@@ -25,7 +25,7 @@ def get_chart_period(chart: dict) -> tuple[datetime, datetime]:
 # Hat der User eine json Datei? Wenn nicht, starte config_manager.py
 def get_user_stations():
     if not os.path.exists(CONFIG_FILE):
-        print("Keine user.config.json gefunden.")
+        print("Keine user_config.json gefunden.")
         print("Starte Einrichtung")
         time.sleep(1)
 
