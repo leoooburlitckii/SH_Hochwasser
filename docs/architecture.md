@@ -5,6 +5,18 @@
 Ein Worker im Docker-Container holt alle 15 Minuten die Wasserstände von PEGELONLINE und
 speichert sie in PostgreSQL. Die Dashboards laufen lokal im Terminal.
 
+## Stack
+
+- **Sprache:** Python 3.13
+- **Paketverwaltung:** uv (`pyproject.toml`, `uv.lock`)
+- **Datenquelle:** PEGELONLINE REST-API v2, abgefragt mit `requests`
+- **Datenbank:** PostgreSQL 16 (Docker-Image `postgres:16-alpine`)
+- **Datenbankzugriff:** SQLAlchemy 2 mit dem Treiber `psycopg` 3
+- **Migrationen:** Alembic
+- **Diagramme im Terminal:** `plotext`
+- **Tests:** `pytest`
+- **Befehle:** `Makefile` 
+
 ## Diagramm
 
 ```mermaid
