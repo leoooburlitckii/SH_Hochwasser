@@ -181,6 +181,10 @@ def get_earliest_measurement_time(station_uuid: str) -> datetime | None:
         )
         return session.scalar(stmt)
 
+def get_station(station_uuid: str) -> Station | None:
+    with SessionLocal() as session:
+        return session.get(Station, station_uuid)
+
 def get_all_stations() -> list["Station"]:
     with SessionLocal() as session:
         stmt = select(Station)
